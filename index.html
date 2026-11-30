@@ -4,9 +4,25 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script></head>
 <body>
-<header><div class="brand">◈ LedgerLens</div><nav>Dashboard · Receipts · Import · Analytics · Tax Center</nav><span class="pill">v2 · Refunds + PDF + Gmail import</span></header>
+<header><div class="brand">◈ LedgerLens</div><nav>Dashboard · Receipts · Import · Insights · Tax Center</nav><span class="pill">v3 · Historical import + itemized bills + drillable insights</span></header>
 <main>
-<section class="hero"><h1>Every receipt, itemized. Every refund, offset.</h1><p>Purchases, refunds, bills and invoices — itemized, deduplicated and netted, with tax, budgets and drill-down by item, category, store and month.</p></section>
+<section class="hero"><h1>Every receipt, itemized. Every refund, offset.</h1><p>Purchases, refunds, bills and invoices — itemized line by line, deduplicated and netted, with timeline filters, historical import and drill-down insights.</p></section>
+
+<section class="card"><h2>Timeline</h2>
+<div class="row">
+<label>Range <select id="rangePreset"><option value="all">All time</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option><option value="180">Last 6 months</option><option value="365">Last 12 months</option><option value="ytd">Year to date</option><option value="custom">Custom…</option></select></label>
+<label>From <input id="rangeFrom" type="date"></label>
+<label>To <input id="rangeTo" type="date"></label>
+<button id="rangeApply">Apply timeline</button>
+</div>
+<p class="note" id="rangeNote">Showing all data. The timeline drives the dashboard, insights, drill-down and exports below.</p>
+<div class="row">
+<button id="expTx" class="ghost">Export transactions CSV (filtered)</button>
+<button id="expItems" class="ghost">Export line items CSV (filtered)</button>
+<button id="expJson" class="ghost">Export backup JSON</button>
+<label class="ghost" style="padding:10px;border-radius:10px;cursor:pointer">Import backup JSON <input type="file" id="impJson" accept=".json,application/json" style="display:none"></label>
+</div></section>
+
 <section class="kpis" id="kpis"></section>
 
 <section class="grid">
@@ -23,30 +39,32 @@ Sales Tax 2.18
 Discount -3.00</textarea>
 <button id="addBtn">Itemize & save →</button>
 <button id="sampleBtn" class="ghost">Load samples (incl. a Costco refund)</button>
-<p class="note">Refunds are stored as negative totals and net against spend, category and tax. A refund receipt for a returned item reduces that item's lifetime total. Dedupe blocks the same store + date + signed total + items twice.</p></div>
+<p class="note">Every transaction is stored with its line items, so you always know what was actually bought — not just the total.</p></div>
 
 <div class="card"><h2>Ask your spending</h2>
-<input id="ask" placeholder="Try: milk, eggs, Costco, groceries…"><div id="askOut" class="askout">Net totals — refunds already subtracted.</div>
-<h3>Category breakdown (net)</h3><div id="catChart"></div>
-<h3>Top stores (net)</h3><div id="storeChart"></div></div>
+<input id="ask" placeholder="Try: milk, MacBook, Amazon, DoorDash…"><div id="askOut" class="askout">Net totals in the selected timeline — refunds already subtracted.</div>
+<h3>Category breakdown (net) — click to drill</h3><div id="catChart"></div>
+<h3>Top stores (net) — click to drill</h3><div id="storeChart"></div></div>
 </section>
 
-<section class="card"><h2>Smart Import Center</h2>
+<section class="card"><h2>Smart Import Center — bring in your history</h2>
 <div class="grid">
 <div>
 <h3>1 · PDF bills & invoices</h3>
-<p class="note">Upload a PDF bill, invoice, receipt or statement. Text is extracted in your browser (PDF.js), parsed into line items, tax and total, and shown for review before saving.</p>
+<p class="note">Upload a PDF bill, invoice, receipt or statement (Apple invoices included). Text is extracted in your browser, then auto-itemized into line items, tax, shipping and total for review.</p>
 <input type="file" id="pdfFile" accept="application/pdf">
 <h3>2 · Email / alert text & files</h3>
-<p class="note">Paste a credit-card alert, bill, receipt, utility bill, invoice or payment confirmation email — or upload .eml / .txt / .csv. Each amount found becomes a reviewable transaction.</p>
+<p class="note">Paste or upload (.eml/.txt/.csv) card alerts, order confirmations, bills, receipts, utility bills, invoices and payment confirmations. Line items in the email body are extracted, not just the total.</p>
 <input type="file" id="mailFile" accept=".eml,.txt,.csv,text/plain">
 <textarea id="mailText" rows="5" placeholder="Paste email / alert text here…"></textarea>
 <button id="mailParseBtn">Parse email / alerts → preview</button>
 </div>
 <div>
-<h3>3 · Connect Gmail (auto-pull)</h3>
-<p class="note">Runs 100% in your browser with your own Google OAuth Client ID (no server, no secret, read-only). Create one free in Google Cloud Console: enable the Gmail API, create an OAuth <b>Web</b> client, add <b>https://eshaanjain26.github.io</b> as an Authorized JavaScript origin. Paste the Client ID here, then connect. LedgerLens searches for card alerts, receipts, bills, invoices, utility bills and payment confirmations, parses amount + merchant + date, dedupes, and imports only what you approve in the preview.</p>
+<h3>3 · Connect Gmail (auto-pull, any date range)</h3>
+<p class="note">100% in your browser, read-only, with your own Google OAuth Client ID (free, ~3 min: Google Cloud Console → enable Gmail API → OAuth Web client → add <b>https://eshaanjain26.github.io</b> as Authorized JavaScript origin). Searches Apple, Amazon, Temu, Macy's, Kohl's, Uber, DoorDash and generic alerts/receipts/invoices/bills/refunds, reads the full email body, auto-itemizes line items, dedupes and stages everything in the preview — nothing imports without your check.</p>
 <label>Google OAuth Client ID <input id="gmailClientId" placeholder="xxxx.apps.googleusercontent.com"></label>
+<label>Import history from <select id="gmailRange"><option value="30">Last 30 days</option><option value="90">Last 90 days</option><option value="180">Last 6 months</option><option value="365" selected>Last 12 months</option><option value="730">Last 24 months</option><option value="1825">Last 5 years</option></select></label>
+<label>Max messages <select id="gmailMax"><option value="100">100</option><option value="250" selected>250</option><option value="500">500</option></select></label>
 <button id="gmailBtn">Connect Gmail & fetch transactions</button>
 <div id="gmailStatus" class="note">Not connected.</div>
 </div>
@@ -56,11 +74,17 @@ Discount -3.00</textarea>
 <button id="importBtn" class="ghost">Import checked items</button>
 </section>
 
-<section class="card"><h2>Receipts & refunds — click to drill down</h2><div id="receipts"></div></section>
+<section class="card"><h2>Insights — click anything to drill down</h2>
+<div id="insights"></div>
+<h3>Top items (in timeline)</h3><div id="topItems"></div>
+<h3>Biggest transactions</h3><div id="bigTx"></div>
+<div id="drillPanel"></div>
+</section>
+
+<section class="card"><h2>Receipts & refunds — click to see line items</h2><div id="receipts"></div></section>
 <section class="grid">
 <div class="card"><h2>Tax Center</h2><div id="taxBox"></div></div>
-<div class="card"><h2>Smart insights</h2><ul id="insights"></ul></div>
+<div class="card"><h2>How historical import works</h2><p class="note">Pick a Gmail range up to 5 years, or export from anywhere else as CSV/JSON and import it here. Older Apple, Amazon, Temu, Macy's, Kohl's, Uber and DoorDash emails are found by merchant-specific searches, read in full (not just snippets), itemized from their line items, and deduplicated against everything already tracked — so re-running an import never double-counts.</p></div>
 </section>
-<section class="card"><h2>Production roadmap</h2><p>Next: scheduled Gmail sync (backend worker), Plaid/card feeds with fuzzy dedupe, return-to-original line matching, Splitwise-style splits, Concur-style approvals, TurboTax/Schedule C export, per-SKU price history, subscription & duplicate-charge alerts, workspaces, bank-grade encryption / SOC 2. This GitHub Pages build keeps all data in your browser and connects Gmail client-side only, with your own OAuth client.</p></section>
 </main>
 <script src="app.js"></script></body></html>

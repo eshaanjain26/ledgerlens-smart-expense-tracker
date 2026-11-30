@@ -4,6 +4,17 @@ Professional-grade expense intelligence: receipt itemization, tax tracking, budg
 
 **Live demo:** GitHub Pages (static pilot) — data stays in your browser (localStorage). See `ARCHITECTURE.md` for the production system.
 
+## Tax engine (v3.1)
+- Captures **every** tax/fee component as its own line: sales tax, utility tax, franchise fees, regulatory/recovery fees, state/county/city tax, 911 fees, surcharges — utility bills included
+- **AI reconciliation:** if a document's total exceeds items + shipping − discounts, the difference is derived as tax and marked *Estimated*; captured tax is validated against the expected tax for your purchase location (state + county/city combined rate, editable in the Tax Center; default Lake Stevens, WA 9.3%)
+- Tax Center drills down by tax type, separates captured vs estimated tax, and flags invoices whose captured tax varies from the location expectation for review
+
+## v3 (2026-11-30)
+- **Timeline filters** drive the whole app (dashboard, insights, drill-down, exports); export filtered transactions CSV, line-items CSV, or a full JSON backup, and import a JSON backup back in (deduped)
+- **Historical Gmail import**: choose 30 days to 5 years and up to 500 messages; merchant-specific searches (Apple, Amazon, Temu, Macy's, Kohl's, Uber, DoorDash, Costco, Target, Walmart + MacBook/Studio invoice search) plus generic alert/receipt searches, with pagination
+- **Full-body itemization**: Gmail messages are read in full (not snippets) and order/invoice emails are split into their actual line items, tax and shipping — so a MacBook Pro invoice or an Amazon order lands as items, not a mystery total
+- **Drillable insights**: month trend, largest category, repeat buys, average transaction, top items, biggest transactions — clicking any category, store, item or transaction opens a drill panel with its receipts, item counts, totals and averages
+
 ## Pilot features (working in this repo, v2)
 - Paste a receipt → auto-itemize lines, classify categories, separate tax & discounts
 - **Refunds / returns as first-class receipts: negative totals are accepted, stored signed, and net against the original store, category, item and tax totals (optionally linked to the receipt they offset)**
