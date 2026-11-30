@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LedgerLens — Smart Expense Tracker</title><link rel="stylesheet" href="styles.css"></head>
+<body>
+<header><div class="brand">◈ LedgerLens</div><nav>Dashboard · Receipts · Analytics · Tax Center · Budgets</nav><span class="pill">Pilot · GitHub Pages demo</span></header>
+<main>
+<section class="hero"><h1>Every receipt, itemized. Every dollar, explained.</h1><p>Upload or paste a receipt, LedgerLens itemizes it, tracks tax, budgets, returns, discounts and spending behaviour — with drill-down by item, category, store and month.</p></section>
+<section class="kpis" id="kpis"></section>
+<section class="grid">
+<div class="card"><h2>Add a receipt</h2>
+<label>Store <input id="store" value="Costco"></label>
+<label>Date <input id="date" type="date"></label>
+<label>Paste receipt text (one line per item: Item 12.99)</label>
+<textarea id="receiptText" rows="7">Organic Milk 1gal 6.49
+Free Range Eggs 12ct 5.99
+Chicken Breast 18.74
+Sales Tax 2.18
+Discount -3.00</textarea>
+<button id="addBtn">Itemize with AI rules →</button>
+<button id="sampleBtn" class="ghost">Load sample receipts</button>
+<p class="note">Dedupe: same store + date + total + items is blocked as a duplicate. Returns: add a line with a negative amount, it adjusts the original category.</p></div>
+<div class="card"><h2>Ask your spending</h2>
+<input id="ask" placeholder="Try: milk, eggs, Costco, groceries…"><div id="askOut" class="askout">Ask about any item, store or category.</div>
+<h3>Category breakdown</h3><div id="catChart"></div>
+<h3>Top stores</h3><div id="storeChart"></div></div>
+</section>
+<section class="card"><h2>Receipts — click to drill down</h2><div id="receipts"></div></section>
+<section class="grid">
+<div class="card"><h2>Tax Center</h2><div id="taxBox"></div></div>
+<div class="card"><h2>Smart insights</h2><ul id="insights"></ul></div>
+</section>
+<section class="card"><h2>Investor-ready roadmap</h2><p>Production adds: real OCR + LLM receipt extraction, Gmail receipt ingestion, Plaid/card feeds with fuzzy dedupe, return matching, Splitwise-style sharing, TurboTax-style deduction export (Schedule C / categories), budget alerts, price-history per SKU, subscription detection, anomaly / duplicate-charge alerts, family & business workspaces, bank-grade encryption and SOC 2 controls. GitHub Pages hosts this static demo only — live mail/card sync and AI keys require a secure backend (see ARCHITECTURE.md).</p></section>
+</main>
+<script src="app.js"></script></body></html>
