@@ -1,34 +1,66 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LedgerLens — Smart Expense Tracker</title><link rel="stylesheet" href="styles.css"></head>
+<title>LedgerLens — Smart Expense Tracker</title><link rel="stylesheet" href="styles.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script></head>
 <body>
-<header><div class="brand">◈ LedgerLens</div><nav>Dashboard · Receipts · Analytics · Tax Center · Budgets</nav><span class="pill">Pilot · GitHub Pages demo</span></header>
+<header><div class="brand">◈ LedgerLens</div><nav>Dashboard · Receipts · Import · Analytics · Tax Center</nav><span class="pill">v2 · Refunds + PDF + Gmail import</span></header>
 <main>
-<section class="hero"><h1>Every receipt, itemized. Every dollar, explained.</h1><p>Upload or paste a receipt, LedgerLens itemizes it, tracks tax, budgets, returns, discounts and spending behaviour — with drill-down by item, category, store and month.</p></section>
+<section class="hero"><h1>Every receipt, itemized. Every refund, offset.</h1><p>Purchases, refunds, bills and invoices — itemized, deduplicated and netted, with tax, budgets and drill-down by item, category, store and month.</p></section>
 <section class="kpis" id="kpis"></section>
+
 <section class="grid">
-<div class="card"><h2>Add a receipt</h2>
+<div class="card"><h2>Add a receipt or refund</h2>
+<label>Type <select id="kind"><option value="purchase">Purchase</option><option value="refund">Refund / Return (offsets a purchase)</option></select></label>
 <label>Store <input id="store" value="Costco"></label>
 <label>Date <input id="date" type="date"></label>
-<label>Paste receipt text (one line per item: Item 12.99)</label>
+<label>Offsets which receipt? (optional, refunds) <select id="linked"><option value="">Auto-match by store</option></select></label>
+<label>Paste receipt text (one line per item: Item 12.99 — refund lines may be negative)</label>
 <textarea id="receiptText" rows="7">Organic Milk 1gal 6.49
 Free Range Eggs 12ct 5.99
 Chicken Breast 18.74
 Sales Tax 2.18
 Discount -3.00</textarea>
-<button id="addBtn">Itemize with AI rules →</button>
-<button id="sampleBtn" class="ghost">Load sample receipts</button>
-<p class="note">Dedupe: same store + date + total + items is blocked as a duplicate. Returns: add a line with a negative amount, it adjusts the original category.</p></div>
+<button id="addBtn">Itemize & save →</button>
+<button id="sampleBtn" class="ghost">Load samples (incl. a Costco refund)</button>
+<p class="note">Refunds are stored as negative totals and net against spend, category and tax. A refund receipt for a returned item reduces that item's lifetime total. Dedupe blocks the same store + date + signed total + items twice.</p></div>
+
 <div class="card"><h2>Ask your spending</h2>
-<input id="ask" placeholder="Try: milk, eggs, Costco, groceries…"><div id="askOut" class="askout">Ask about any item, store or category.</div>
-<h3>Category breakdown</h3><div id="catChart"></div>
-<h3>Top stores</h3><div id="storeChart"></div></div>
+<input id="ask" placeholder="Try: milk, eggs, Costco, groceries…"><div id="askOut" class="askout">Net totals — refunds already subtracted.</div>
+<h3>Category breakdown (net)</h3><div id="catChart"></div>
+<h3>Top stores (net)</h3><div id="storeChart"></div></div>
 </section>
-<section class="card"><h2>Receipts — click to drill down</h2><div id="receipts"></div></section>
+
+<section class="card"><h2>Smart Import Center</h2>
+<div class="grid">
+<div>
+<h3>1 · PDF bills & invoices</h3>
+<p class="note">Upload a PDF bill, invoice, receipt or statement. Text is extracted in your browser (PDF.js), parsed into line items, tax and total, and shown for review before saving.</p>
+<input type="file" id="pdfFile" accept="application/pdf">
+<h3>2 · Email / alert text & files</h3>
+<p class="note">Paste a credit-card alert, bill, receipt, utility bill, invoice or payment confirmation email — or upload .eml / .txt / .csv. Each amount found becomes a reviewable transaction.</p>
+<input type="file" id="mailFile" accept=".eml,.txt,.csv,text/plain">
+<textarea id="mailText" rows="5" placeholder="Paste email / alert text here…"></textarea>
+<button id="mailParseBtn">Parse email / alerts → preview</button>
+</div>
+<div>
+<h3>3 · Connect Gmail (auto-pull)</h3>
+<p class="note">Runs 100% in your browser with your own Google OAuth Client ID (no server, no secret, read-only). Create one free in Google Cloud Console: enable the Gmail API, create an OAuth <b>Web</b> client, add <b>https://eshaanjain26.github.io</b> as an Authorized JavaScript origin. Paste the Client ID here, then connect. LedgerLens searches for card alerts, receipts, bills, invoices, utility bills and payment confirmations, parses amount + merchant + date, dedupes, and imports only what you approve in the preview.</p>
+<label>Google OAuth Client ID <input id="gmailClientId" placeholder="xxxx.apps.googleusercontent.com"></label>
+<button id="gmailBtn">Connect Gmail & fetch transactions</button>
+<div id="gmailStatus" class="note">Not connected.</div>
+</div>
+</div>
+<h3>Import preview — duplicates are flagged and unchecked</h3>
+<div id="preview"></div>
+<button id="importBtn" class="ghost">Import checked items</button>
+</section>
+
+<section class="card"><h2>Receipts & refunds — click to drill down</h2><div id="receipts"></div></section>
 <section class="grid">
 <div class="card"><h2>Tax Center</h2><div id="taxBox"></div></div>
 <div class="card"><h2>Smart insights</h2><ul id="insights"></ul></div>
 </section>
-<section class="card"><h2>Investor-ready roadmap</h2><p>Production adds: real OCR + LLM receipt extraction, Gmail receipt ingestion, Plaid/card feeds with fuzzy dedupe, return matching, Splitwise-style sharing, TurboTax-style deduction export (Schedule C / categories), budget alerts, price-history per SKU, subscription detection, anomaly / duplicate-charge alerts, family & business workspaces, bank-grade encryption and SOC 2 controls. GitHub Pages hosts this static demo only — live mail/card sync and AI keys require a secure backend (see ARCHITECTURE.md).</p></section>
+<section class="card"><h2>Production roadmap</h2><p>Next: scheduled Gmail sync (backend worker), Plaid/card feeds with fuzzy dedupe, return-to-original line matching, Splitwise-style splits, Concur-style approvals, TurboTax/Schedule C export, per-SKU price history, subscription & duplicate-charge alerts, workspaces, bank-grade encryption / SOC 2. This GitHub Pages build keeps all data in your browser and connects Gmail client-side only, with your own OAuth client.</p></section>
 </main>
 <script src="app.js"></script></body></html>

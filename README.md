@@ -4,14 +4,18 @@ Professional-grade expense intelligence: receipt itemization, tax tracking, budg
 
 **Live demo:** GitHub Pages (static pilot) — data stays in your browser (localStorage). See `ARCHITECTURE.md` for the production system.
 
-## Pilot features (working in this repo)
+## Pilot features (working in this repo, v2)
 - Paste a receipt → auto-itemize lines, classify categories, separate tax & discounts
-- Deduplication (store + date + total + items fingerprint) — duplicate imports blocked
-- Returns as negative lines adjust category totals
-- Drill-down: click any receipt for line items; category & store breakdowns
-- Ask-your-spending search: “how much on milk / Costco / eggs?”
-- Tax Center: YTD tax paid, deduction-ready grouping
-- Smart insights: repeat buys, discount rate, store concentration
+- **Refunds / returns as first-class receipts: negative totals are accepted, stored signed, and net against the original store, category, item and tax totals (optionally linked to the receipt they offset)**
+- Deduplication (store + date + signed total + items fingerprint) — duplicate imports blocked
+- Drill-down: click any receipt for line items; category & store breakdowns (all net of refunds)
+- Ask-your-spending search: “how much on milk / Costco / eggs?” (net of refunds)
+- Tax Center: net YTD tax paid (refund tax subtracted), deduction-ready grouping
+- Smart insights: repeat buys, discount rate, store concentration, refunds recovered
+- **Smart Import Center:**
+  - **PDF import** — upload a PDF bill / invoice / receipt / statement; text is extracted in the browser with PDF.js and parsed into line items, tax and total for review before saving (scanned-image PDFs need OCR — production step)
+  - **Email import** — paste or upload (.eml/.txt/.csv) credit-card alerts, bills, receipts, utility bills, invoices and payment confirmations; amounts, merchants and dates are parsed into a reviewable, deduped preview
+  - **Gmail auto-pull (client-side)** — connect with your own free Google OAuth Client ID (Gmail API, read-only, token never leaves your browser): create a Google Cloud project, enable the Gmail API, create an OAuth Web client, add `https://eshaanjain26.github.io` as an Authorized JavaScript origin, paste the Client ID into the app. The app searches the last 90 days for alerts/receipts/bills/invoices/refunds, parses and dedupes them, and imports only what you approve
 
 ## Investor-ready production features (roadmap)
 1. OCR + LLM receipt extraction with confidence scores and human-in-the-loop correction
